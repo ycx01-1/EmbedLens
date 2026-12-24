@@ -1,6 +1,7 @@
 node_modules/
 electron_v45_test/
 dist/
+dist-web/
 dist-electron/
 .embedlens/
 *.local

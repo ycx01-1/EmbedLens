@@ -17,7 +17,9 @@
     "verify:bridge": "node bridge/verify.mjs",
     "verify:hardware": "node scripts/verify-hardware.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "demo": "concurrently -k \"npm:dev\" \"npm:bridge\" \"npm:fake-device\""
+    "demo": "concurrently -k \"npm:dev\" \"npm:bridge\" \"npm:fake-device\"",
+    "build:web": "tsc --noEmit && cross-env VITE_WEB_DEMO=1 vite build --outDir dist-web",
+    "preview:web": "vite preview --host 127.0.0.1 --outDir dist-web"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.2.8",

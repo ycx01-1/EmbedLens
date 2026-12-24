@@ -349,6 +349,8 @@ async function run() {
   record('书签写入', `#${bookmark.bookmark.id} ${bookmark.bookmark.label}`);
 
   const replayClient = await handshake(url(info.port));
+  const replayed = [];
+  replayClient.onLine = (message) => replayed.push(message.data);
   const replayOpenPromise = replayClient.waitFor((message) => message.type === 'replay.opened');
   replayClient.send({ type: 'replay.open', requestId: 'replay-1', recordingId: recording.id, rate: 8 });
   const replay = await replayOpenPromise;
@@ -357,8 +359,6 @@ async function run() {
   assert.ok(replay.commands.some((command) => command.requestId === 'req-recorded'), '回放命令记录与录制不一致');
   assert.ok(replay.bookmarks.length >= 1, '回放没有带出书签');
 
-  const replayed = [];
-  replayClient.onLine = (message) => replayed.push(message.data);
   await replayClient.waitFor((message) => message.type === 'replay.state' && message.state === 'finished', 15000);
   assert.equal(replayed.length, recording.frameCount, `回放帧数不一致：${replayed.length} ≠ ${recording.frameCount}`);
   assert.ok(replayed.every((line) => JSON.parse(line).protocol === 'embedlens/1'));

@@ -70,7 +70,7 @@ export class UdpLink {
   async open() {
     const socket = dgram.createSocket('udp4');
     this.socket = socket;
-    socket.on('message', (buffer) => this.onData(buffer.toString('utf8')));
+    socket.on('message', (buffer, rinfo) => { if (rinfo.port === this.port) this.onData(buffer.toString('utf8')); });
     socket.on('error', (error) => {
       this.onError(error);
       if (!this.closedByUs) this.onClose('UDP 套接字错误');
@@ -82,9 +82,9 @@ export class UdpLink {
         resolve();
       });
     });
-    await new Promise((resolve, reject) => {
-      socket.connect(this.port, this.host, (error) => (error ? reject(error) : resolve()));
-    });
+    // 不调用 socket.connect：Linux 上 connect 后的 UDP 套接字会因对端未就绪时
+    // 产生的 ICMP port unreachable 进入 ECONNREFUSED 并丢弃后续报文，
+    // 设备先于桥发遥测是常态。改为显式按地址发送，接收端按来源过滤。
     this.localPort = socket.address().port;
     this.description = `UDP ${this.host}:${this.port} · 本地 ${this.localPort}`;
   }
@@ -92,7 +92,7 @@ export class UdpLink {
   async write(text) {
     const socket = this.socket;
     if (!socket) throw new Error('UDP 套接字未就绪');
-    await new Promise((resolve, reject) => socket.send(text, (error) => (error ? reject(error) : resolve())));
+    await new Promise((resolve, reject) => socket.send(text, this.port, this.host, (error) => (error ? reject(error) : resolve())));
   }
 
   async close() {

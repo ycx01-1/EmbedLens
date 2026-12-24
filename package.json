@@ -16,7 +16,8 @@
     "dev:full": "concurrently -k \"npm:dev\" \"npm:bridge\" \"npm:fake-device\"",
     "verify:bridge": "node bridge/verify.mjs",
     "verify:hardware": "node scripts/verify-hardware.mjs",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "demo": "concurrently -k \"npm:dev\" \"npm:bridge\" \"npm:fake-device\""
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.2.8",

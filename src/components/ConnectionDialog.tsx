@@ -3,6 +3,7 @@ import { Bluetooth, Bridge, Cpu, PlugsConnected, Refresh, SerialPort, WifiHigh, 
 import { SCENARIOS } from '../data/hardware';
 import { telemetryEngine } from '../lib/TelemetryEngine';
 import { listBridgePorts, probeBridge, type BridgeProbe } from '../lib/bridgeClient';
+import { WEB_DEMO } from '../lib/webDemo';
 import { useWorkbench } from '../store/useWorkbench';
 import type { BridgePort, BridgeTarget, ConnectionKind } from '../types/telemetry';
 
@@ -10,7 +11,7 @@ type BridgeMode = 'serial' | 'tcp' | 'udp';
 
 export function ConnectionDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [kind, setKind] = useState<ConnectionKind>('bridge');
+  const [kind, setKind] = useState<ConnectionKind>(WEB_DEMO ? 'simulation' : 'bridge');
   const [baudRate, setBaudRate] = useState(115200);
   const [url, setUrl] = useState('ws://192.168.4.1:81');
   const [bridgeMode, setBridgeMode] = useState<BridgeMode>('serial');
@@ -83,13 +84,15 @@ export function ConnectionDialog({ open, onOpenChange }: { open: boolean; onOpen
     }
   };
 
-  const options = [
+  const allOptions = [
     { id: 'bridge' as const, title: '硬件桥（推荐）', detail: '桌面桥独占串口 / TCP / UDP', icon: <Bridge size={22} /> },
     { id: 'simulation' as const, title: '数字样机', detail: '无需硬件，复现典型故障', icon: <Cpu size={22} /> },
     { id: 'serial' as const, title: '浏览器串口', detail: 'Web Serial · 仅开发者备选', icon: <SerialPort size={22} /> },
     { id: 'bluetooth' as const, title: '浏览器 BLE', detail: 'Nordic UART · 仅开发者备选', icon: <Bluetooth size={22} /> },
     { id: 'websocket' as const, title: '设备 Wi-Fi', detail: '直连设备 WebSocket', icon: <WifiHigh size={22} /> },
   ];
+  // 网页演示版不依赖桌面硬件桥，只提供浏览器内数字样机。
+  const options = WEB_DEMO ? allOptions.filter((option) => option.id === 'simulation') : allOptions;
 
   const disabled = busy
     || (kind === 'websocket' && !url.trim())

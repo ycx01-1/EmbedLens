@@ -7,6 +7,7 @@ import { buildDiagnosticReport } from '../lib/report';
 import { useAssemblyLayout } from '../store/useLayout';
 import { useTelemetry } from '../store/useTelemetry';
 import { useWorkbench } from '../store/useWorkbench';
+import { WEB_DEMO } from '../lib/webDemo';
 import { FlashPanel } from './FlashPanel';
 import { RecordPanel } from './RecordPanel';
 
@@ -125,8 +126,8 @@ export function RightPanel() {
       <header className="panel-tabs" aria-label="调试工具">
         <button className={rightTab === 'diagnostics' ? 'active' : ''} onClick={() => setRightTab('diagnostics')}><FirstAid size={16} />诊断 {diagnostics.length > 0 && <span>{diagnostics.length}</span>}</button>
         <button className={rightTab === 'parameters' ? 'active' : ''} onClick={() => setRightTab('parameters')}><SlidersHorizontal size={16} />参数</button>
-        <button className={rightTab === 'records' ? 'active' : ''} onClick={() => setRightTab('records')}><ClockCounterClockwise size={16} />录制</button>
-        <button className={rightTab === 'flash' ? 'active' : ''} onClick={() => setRightTab('flash')}><Lightning size={16} />烧录</button>
+        {!WEB_DEMO && <button className={rightTab === 'records' ? 'active' : ''} onClick={() => setRightTab('records')}><ClockCounterClockwise size={16} />录制</button>}
+        {!WEB_DEMO && <button className={rightTab === 'flash' ? 'active' : ''} onClick={() => setRightTab('flash')}><Lightning size={16} />烧录</button>}
       </header>
 
       {rightTab === 'flash' ? <FlashPanel /> : rightTab === 'records' ? <RecordPanel /> : rightTab === 'diagnostics' ? (

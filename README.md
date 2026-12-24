@@ -30,6 +30,8 @@ npm run demo
 
 桌面版：`npm run dev:desktop`。
 
+网页演示版（模拟数据，点开即体验）：`npm run build:web` 构建静态站到 `dist-web/`，部署说明见 [WEB-DEMO.md](WEB-DEMO.md)。
+
 ## AI 配置
 
 凭据只存在桥进程环境变量，不进前端：

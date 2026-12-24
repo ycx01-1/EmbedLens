@@ -8,6 +8,7 @@ import { Oscilloscope } from './components/Oscilloscope';
 import { RightPanel } from './components/RightPanel';
 import { TopBar } from './components/TopBar';
 import { telemetryEngine } from './lib/TelemetryEngine';
+import { WEB_DEMO } from './lib/webDemo';
 import { useAssemblyLayout, usePinPlan } from './store/useLayout';
 import { usePackOverrides } from './store/usePackOverrides';
 import { useTelemetry } from './store/useTelemetry';
@@ -72,7 +73,13 @@ export default function App() {
 
   const latestLog = logs.at(-1);
   return (
-    <div className="app-shell">
+    <div className={`app-shell${WEB_DEMO ? ' web-demo' : ''}`}>
+      {WEB_DEMO && (
+        <div className="web-demo-banner" role="note">
+          <strong>网页演示版 · 模拟数据</strong>
+          <span>浏览器内数字样机以 20 Hz 模拟 STM32 循迹小车遥测，可试故障注入、诊断、示波器与参数下发；AI 对话、代码、录制、烧录与真实硬件连接在桌面版。</span>
+        </div>
+      )}
       <TopBar
         onConnect={() => setConnectionOpen(true)}
         onExport={exportHistory}
@@ -101,7 +108,7 @@ export default function App() {
         <span>丢帧 <b className={dropped > 0 ? 'text-warning' : ''}>{dropped}</b></span>
         <span>缓存 <b>{telemetryEngine.getHistory().length.toLocaleString()} 帧</b></span>
         <span className={`latest-log ${latestLog?.level ?? ''}`} title={latestLog?.message}>{latestLog?.message ?? '本地就绪 · 尚未连接真实硬件'}</span>
-        <span className="status-right">本地处理 · 数据不上传</span>
+        <span className="status-right">{WEB_DEMO ? '网页演示版 · 模拟数据 · 数据不上传' : '本地处理 · 数据不上传'}</span>
       </footer>
       <ConnectionDialog open={connectionOpen} onOpenChange={setConnectionOpen} />
     </div>

@@ -1,0 +1,240 @@
+{
+  "product": "EmbedLens",
+  "activeMilestone": "M3-debug-probe-and-registers",
+  "milestones": [
+    {
+      "id": "M1-workbench-foundation",
+      "status": "completed",
+      "evidence": [
+        "Unified embedlens/1 telemetry protocol and parser tests",
+        "Simulation, Web Serial, BLE NUS and WebSocket transport adapters",
+        "Native Three.js parametric line-car with fault localization",
+        "Evidence-based diagnostics, live parameters, oscilloscope and CSV export",
+        "Production build, 11 unit tests and browser runtime audit"
+      ]
+    },
+    {
+      "id": "M2-real-hardware-and-recording",
+      "status": "in-progress",
+      "requirements": [
+        "Move hardware ownership into a single Electron/Node bridge with automatic recovery",
+        "Add native UART, Bluetooth Classic COM, TCP and UDP without changing the renderer protocol",
+        "Record timestamped frames and commands in SQLite with replay and bookmarks",
+        "Implement versioned parameter.set acknowledgements and target-side safety limits",
+        "Validate a physical STM32 line car while it is moving over BLE and Wi-Fi",
+        "Measure throughput, latency, packet loss, reconnect time and control-loop impact"
+      ],
+      "evidence": [
+        "bridge/server.mjs owns serial, Bluetooth Classic COM, TCP and UDP links behind a bridge/1 control protocol on loopback WebSocket",
+        "bridge/session.mjs splits protocol lines, forwards raw device lines unchanged and reconnects with 1/2/4/8s backoff plus explicit state events",
+        "bridge/store.mjs records frames, commands and bookmarks with node:sqlite (no native build); bridge/replay.mjs replays at 0.5x-16x from recorded timestamps",
+        "parameter.ack message type, host-side clamping and device-side safety limits; firmware/stm32f103_line_car.c parses parameter.set and replies with applied/rejected values",
+        "Renderer keeps embedlens/1 validation in src/lib/protocol.ts; src/lib/bridgeTransport.ts only forwards raw lines and correlates bridge requests",
+        "npm run verify:bridge passes 16 automated end-to-end checks including recording, replay, bookmarks, disconnect detection, auto-reconnect and a UDP session",
+        "Browser-verified UI: bridge connection at 17-19 Hz, 142-frame recording, 4x replay to completion, parameter sync driven by device acknowledgement"
+      ],
+      "remaining": [
+        "Physical STM32 line car over BLE serial and Wi-Fi is not available in this environment, so live hardware validation stays unverified",
+        "Measure throughput, latency, packet loss, reconnect time and control-loop impact on real hardware",
+        "Smoke-test the packaged Electron window (node:sqlite and serialport inside the main process are wired but not exercised here)"
+      ]
+    },
+    {
+      "id": "M3-debug-probe-and-registers",
+      "status": "in-progress",
+      "requirements": [
+        "Integrate OpenOCD or probe-rs through a constrained local backend",
+        "Read ELF/DWARF symbols, SVD peripheral registers, RTT logs and fault stacks",
+        "Support ST-Link, CMSIS-DAP and a wireless Black Magic Probe",
+        "Correlate source lines, variables, pins and physical modules"
+      ],
+      "evidence": [
+        "bridge/targets.mjs resolves MCU + probe into OpenOCD args, GDB address, flash base and RTT window for STM32F1/F4/G0/G4/L4/H7, ESP32/S3/C3 and RP2040",
+        "debug.targets / debug.target endpoints list the registry and persist target + probe into embedlens.debug.json; legacy openocdArgs still overrides explicitly",
+        "Black Magic Probe mode skips OpenOCD: gdb connects to the probe address and runs monitor swdp_scan + attach 1; session liveness no longer assumes an OpenOCD process",
+        "Flash tool selection is family-aware (st-flash only for STM32, OpenOCD for STM32/ESP32/RP2040) and the panel hides tools the current MCU cannot use",
+        "Unit tests cover 10 targets, 6 probes, family mismatch, missing gdbTarget and config persistence; verify:bridge adds registry, switching, invalid-target and config-file checks (41 total)",
+        "Browser run: target/probe selects, automatic probe reset to each MCU default, apply notice and plan text were observed in the debug panel; the flash panel updated address, probe and no-tool preview when switching to RP2040 and back"
+      ],
+      "remaining": [
+        "SVD decoding exists for 32-bit registers with bitfields and enumerated values, but it has never read a value from real silicon; only array registers (dim), clusters and 64-bit registers are unsupported and the bundled STM32F1 subset is curated by hand rather than vendor-supplied",
+        "ELF/DWARF symbol reading depends on whatever symbols gdb loads; there is no explicit symbol list, variable tree or watch expression browser",
+        "ESP32 / RP2040 and Black Magic Probe paths have no hardware evidence: only plan resolution, unit tests and UI runs",
+        "A wireless Black Magic Probe has never been attached; gdb-server mode is unproven on real hardware",
+        "Correlating a debugger stop with source lines, variables, pins and physical modules is still manual"
+      ]
+    },
+    {
+      "id": "M4-wiring-evidence-and-active-tests",
+      "status": "in-progress",
+      "requirements": [
+        "Import expected netlists and board pin mappings",
+        "Fuse telemetry, GPIO/ADC/I2C/SPI scans, debugger registers and external measurements",
+        "Add guarded active tests with current limits, actuator interlocks and explicit consent",
+        "Report measured facts, rule inferences and AI hypotheses separately"
+      ],
+      "evidence": [
+        "src/lib/pinPlan.ts derives pin / net / peripheral-mode / signal expectations from the active assembly preset and its measured overrides",
+        "runDiagnostics now validates firmware-reported pin modes against the plan, flags planned pins that never appear in telemetry, flags planned signals that never arrive, and collapses a completely different controller into one pin.plan-unmatched prompt",
+        "The pins view is plan-driven: switching STM32 <-> ESP32 swaps PA*/TIM1/ADC1 for GPIO*/LEDC/UART2 with the same 12-row layout and no hard-coded STM32 assumptions",
+        "tests/pinPlan.test.ts adds 8 checks (43 tests total) for plan derivation, mode conflicts, missing pins, missing signals and the mismatch suppression path",
+        "Browser audit: STM32 preset lists PA0-PB0 with expected modes; ESP32 preset lists GPIO pins and shows exactly one warning instead of twelve; switching back clears it",
+        "src/lib/netlist.ts parses pasted/imported JSON netlists (array or {connections}), validates board packs, pins and connection kinds, and exports a round-trippable file; custom netlists persist per preset and immediately re-drive wires, geometry checks, pin plan and runtime diagnostics",
+        "The wiring section in the 装配 tab lists every net with both endpoints and expected mode, supports paste-import, export and restore; missing common ground is now flagged even for signal-only netlists",
+        "tests/netlist.test.ts adds 7 checks (50 tests total) covering parsing, rejection paths, layout integration, missing ground and export/import round-trip",
+        "Mis-wiring detection now also covers net semantics: signal into power/ground, power into a signal pin, UART TX-TX / RX-RX, I2C SDA-SCL swap and analog into a non-ADC pin, each with the two pin roles and a rewire step; all five cases have synthetic-preset tests and the four shipped presets stay at zero NET-* issues",
+        "src/lib/kicad.ts imports a KiCad .net S-expression: components are mapped to board packs by value/footprint keywords, pin ids are matched case-insensitively against the pack silkscreen names, net names infer power/ground/uart/pwm/analog kinds, and only two-node nets are converted automatically while multi-node nets (GND, 5V) are listed for manual splitting instead of being silently exploded into duplicate connections",
+        "tests/kicad.test.ts adds 6 checks (97 tests total) for endpoint/pack mapping, kind inference, case-insensitive pins, unknown component and pin reporting, multi-node skipping and empty input; the wiring import form now accepts either JSON or a pasted .net and shows the same issue list, and a browser pass confirms the panel, new hint text and clean console",
+        "Drive diagnostics now cover both motors instead of only the left one, and a new rule encoder.polarity-reversed flags the classic swapped-encoder mis-wiring: positive PWM with a persistently negative speed reading for an 800 ms window, reported as a warning with A/B and motor-lead swap steps, while a genuine stall still reports actuator.drive-without-motion",
+        "The simulator gains the encoder-reversed fault scenario and PIN_DEFINITIONS gets PB8 as the right-encoder pin (PB7 no longer claims motor.rightSpeed); tests/diagnostics.test.ts adds 2 checks (99 tests total) for right-side stall with the PB8 attribution and for reversed polarity not being mislabelled as a stall, and a browser run shows the warning appear in 3 s and clear on return to normal",
+        "sensor.array-railed covers the electrical failure mode where all five IR channels sit at a rail for an 800 ms window: it reports one common-cause warning (supply, ground, ADC reference or the whole car off-track) instead of five per-channel faults, and its text states explicitly that telemetry alone cannot separate a disconnected supply from an off-track car",
+        "The simulator gains the ir-railed scenario (all five samples forced to 0); tests/diagnostics.test.ts adds 1 check (100 tests total) for both the 0 and 4095 rails with no per-channel invalid-sample noise, and a browser run shows the warning appear within 3 s and clear on return to normal",
+        "src/lib/report.ts turns assembly validation plus runtime diagnostics into a shareable Markdown report: severity-ordered sections, evidence lists and numbered next steps, signal snapshot with units, current parameters, and an explicit statement that every conclusion is rule inference that still needs a multimeter for physical confirmation",
+        "tests/report.test.ts adds 5 checks (105 tests total) for header/preset/connection metadata, severity ordering and counts, evidence/steps formatting with the inference disclaimer, unit formatting and the empty-telemetry state; the diagnostics panel gains an export button (shared downloadText helper) and a browser run captures a 2.3 KB text/markdown download named embedlens-report-stm32-2wd.md while a fault scenario is active",
+        "src/lib/scopeCsv.ts exports the visible oscilloscope window as CSV: relative seconds from the window start, one labelled column per visible channel with its configured precision, empty cells for missing channels instead of fake zeros, and a 20k row cap; the scope header gains an export button that respects the current time window and pause position",
+        "tests/scopeCsv.test.ts adds 5 checks (110 tests total) for header formatting, precision/empty cells, window cropping with a rebased time origin, the row cap keeping the newest samples and the filename stamp; a browser run captures embedlens-scope-2026-12-23-01-57-17.csv from the live simulator while the waveform keeps refreshing",
+        "Single-shot scope trigger: src/lib/scopeTrigger.ts compares adjacent frames on one channel and reports the first rising (or falling) threshold crossing, ignoring frames without that channel; arming it pauses the scope on the crossing frame, draws a dashed T marker at that timestamp and leaves the trace frozen while recording continues in the background",
+        "tests/scopeTrigger.test.ts adds 5 checks (115 tests total) for rising/falling first-crossing, sparse frames, no-crossing and the adjacent-frame helper; a browser run arms the trigger on 线路偏差 at 0.1, sees the paused indicator appear on the crossing and resumes live refresh afterwards, and the default trigger channel was changed to 线路偏差 because a constant-speed simulator would never cross on 左轮速度"
+      ],
+      "remaining": [
+        "KiCad .net import is done; Circuit JSON conversion and automatic KiCad pin-number to silkscreen-name mapping are not",
+        "Correlate GPIO/ADC scans and debugger register reads with the plan (no probe backend yet)",
+        "Guarded active tests with current limits and explicit consent",
+        "Physical wiring verification against real hardware"
+      ]
+    },
+    {
+      "id": "M5-hardware-model-library",
+      "status": "in-progress",
+      "requirements": [
+        "Add common STM32 boards, sensors, drivers, power modules and robot chassis",
+        "Import Circuit JSON, KiCad and calibrated GLB assets",
+        "Store dimensions, connector positions, pin mappings and expected wiring in each board pack",
+        "Provide a board-pack editor and visual alignment workflow"
+      ],
+      "evidence": [
+        "src/data/boardPacks.ts ships 18 board packs with millimetre dimensions, header pin offsets, mounting holes, supply ranges, wheel mapping and dimension provenance (datasheet / typical / measured)",
+        "Two assembly presets (STM32F103 Blue Pill 2WD, ESP32 DevKit 2WD) share one 120 x 160 mm chassis; swapping the controller only changes the pin map",
+        "src/lib/assembly.ts derives part footprints, pin coordinates and 16 wire endpoints from the same pack data, so the 3D model and the checks cannot disagree",
+        "Assembly rules cover plate bounds, same-layer overlap, 2 mm clearance, unknown/duplicate MCU pins, 5 V-into-3.3 V level mismatch, power over/under-voltage, derating, missing common ground, battery-to-MCU reachability and unwired modules",
+        "Native Three.js scene now rebuilds from the layout in real millimetres (1 unit = 40 mm): plate, headers, IR bar LEDs, battery label, encoder motors, 65 mm wheels and view-mode wires",
+        "tests/assembly.test.ts adds 12 checks (30 tests total) including synthetic faulty presets for overlap, bounds, duplicate pins, level mismatch and over-voltage",
+        "In-app board-pack editor: expand any part to set measured width/depth/height, x/z position and rotation, mark it 本机实测, with clamped inputs and restore actions; overrides persist in localStorage and re-drive both the 3D scene and the rule engine without reloading",
+        "tests/assembly.test.ts now holds 17 assembly checks (35 tests total), covering size override, placement override, rotation-driven bounds and out-of-range clamping",
+        "npm run build passes (258.4 KB gzip) and the browser audit confirms the editor updates the model live, persists after reload and restores cleanly",
+        "Assembly presets now also carry the expected MCU peripheral mode per connection, so the same pack data drives the 3D model, geometry checks and runtime pin expectations",
+        "The assembly list is editable at runtime: pick any of the 17 packs from a dropdown and EmbedLens places it at the nearest free 10 mm grid spot with 2 mm clearance, so the new part immediately joins the 3D scene, geometry/electrical rules and pin plan; expanding a part and choosing 从装配中移除 drops it and prunes nets that pointed only at that board",
+        "Structural edits bake index-keyed position overrides into the list itself, so adding or removing a part never shifts the other parts; 恢复默认清单 restores preset placements, wires and positions in one click",
+        "tests/assembly.test.ts adds 6 checks for list overrides, unwired detection, free-spot placement without overlap, override baking, net pruning and reset (56 tests total)",
+        "Parts can be dragged directly in the 3D view: pointer-down on a board pauses the orbit camera, a ground-plane raycast previews the part plus a live 'x / z mm' label, and release writes the same placement override the numeric editor uses (src/lib/partDrag.ts state machine + src/lib/CarScene.ts raycast wiring)",
+        "tests/partDrag.test.ts adds 6 checks for drag commit, click-vs-drag, clamping, cancel-to-origin and empty-space presses (65 tests total); browser regression confirms the scene renders, the hint text is live, console is clean and the assembly list stays at 8 parts with 0 blocking issues",
+        "Automated pointer dragging inside the WebGL canvas could not be simulated by the available browser tooling (HTML5 drag API only), so the drag path is proven by the controller tests plus the documented raycast wiring rather than by a scripted end-to-end drag",
+        "src/lib/bom.ts exports the assembly as an Excel-ready BOM (same pack rows merged with quantity, measured footprint, dimension provenance, every position and layer) and a drill template that rotates each board's mounting holes into plate coordinates; both are downloadable from the 装配 tab",
+        "tests/bom.test.ts adds 7 checks (72 tests total) for row merging, measured dimensions, CSV quoting, plate and part hole coordinates under rotation, and CSV headers; browser audit confirms both buttons render with '7 种物料 · 10 个孔位', trigger embedlens-bom-*.csv and embedlens-drill-*.csv downloads and leave the console clean",
+        "Assembly edits are undoable: src/store/usePackOverrides.ts keeps a 50-step snapshot history (required overrides actually drive the layout), coalesces repeated edits of the same field within 700 ms into one step so a drag or a number scrub is a single undo, clears redo on new edits, and exposes 撤销/重做 buttons plus Ctrl+Z / Ctrl+Shift+Z (native undo is left to focused inputs)",
+        "tests/history.test.ts adds 6 checks (78 tests total) for size/placement undo, add/remove part undo including pruned nets, drag coalescing and redo invalidation; browser audit runs 22.5 -> 30 -> undo 22.5 -> redo 30 -> undo 22.5 with 8 parts and 0 blocking issues",
+        "src/lib/drillSvg.ts renders the drill template as a 1:1 SVG whose width/height are millimetres, with the plate outline, both centre lines, every hole as a red circle plus drill centre dot, a 100 mm calibration ruler and a 'print at 100%' note; it downloads as embedlens-drill-<preset>.svg from the 装配 tab",
+        "tests/drillSvg.test.ts adds 4 checks (82 tests total) for mm page size, hole coordinate mapping, title/ruler presence and XML escaping; browser audit confirms the three export buttons, the SVG download trigger and a clean console",
+        "A third preset, STM32 四驱循迹小车, reuses the same 120 x 160 plate and controller but mounts four GA25 motors (rear pair carries the left encoder, front pair runs in parallel on the same TB6612 channel); the existing rule engine, 3D scene and pin plan pick it up with no preset-specific code (10 parts, 16 nets, 0 blocking issues)",
+        "Four-drive coverage: tests/assembly.test.ts asserts 4 motors on the bottom layer, 2 axle rows, 10 parts / 16 nets / 0 critical / no unwired parts, and tests/bom.test.ts asserts the BOM merges them into one row of quantity 4 (84 tests total); browser audit switches 2WD -> 4WD -> 2WD and sees 8 / 10 / 8 parts with 0 blocking issues and 4 motor entries",
+        "The model library gains the common TT-motor 4WD kit: chassis-4wd-tt (190 x 130 mm, six M3 holes) and motor-tt (70 x 22 x 18 mm, 3-6 V, no encoder), and packs now declare wheelPackId so the 3D scene derives wheels from any motor pack instead of hard-coding motor-ga25 / wheel-65",
+        "Fifth preset, STM32 云台测距, combines a servo pan mount, HC-SR04, I2C OLED and Bluetooth on the 120 x 160 plate with 19 nets (servo on its own 5 V branch, OLED on 3V3, every module returning ground to the battery), and net connections now carry an optional attenuation factor so a documented resistor divider is modelled instead of assumed",
+        "The attenuation field was added after a browser audit caught a real LEVEL-MISMATCH (HC-SR04 ECHO 5 V into PA6) that the unit tests missed because they only asserted NET-* rules; ECHO now declares a 0.6 divider (1 k / 1.5 k) and LEVEL-MISMATCH multiplies the source level by it, with tests proving the 5 V case still warns while the divided case passes (117 tests total)",
+        "Browser re-audit after the divider fix: the pan-tilt preset reports 120 x 160, 7 parts, 19 nets, 通过, 0 issues; switching back to the 2WD preset still shows 8 parts and 0 issues; console clean",
+        "Fourth preset, STM32 四驱 TT 底盘, puts four TT motors under a 190 x 130 plate with one TB6612 and 14 nets (no motor-lead nets, because the kit solders motors straight to the driver); tests/assembly.test.ts asserts 10 parts / 14 nets / 0 critical / no unwired parts and tests/bom.test.ts asserts quantity 4 plus six plate holes (86 tests total); browser audit shows 190 x 130, 10 parts, 14 nets, 0 issues, 4 TT motors and a working drill-sheet download",
+        "New net-semantics rules catch mis-wiring that geometry and voltage checks cannot: signal into a power/ground pin (critical), power into a signal pin (critical), UART TX-TX / RX-RX (critical/warning), I2C SDA-SCL swapped (warning) and analog signal into a non-ADC controller pin (warning); every issue carries the two pin roles and a concrete rewire step",
+        "tests/assembly.test.ts adds 5 checks (91 tests total) for the TX-TX, SDA-SCL swap, signal-to-5V, B+ to PA0 and analog-to-PA9 cases plus a guard that all presets produce zero NET-* issues; browser audit cycles the shipped presets with 0 issues and a clean console, so the new rules add no false positives",
+        "Mecanum support: the library gains wheel-mecanum-60 (60 mm, 45-degree rollers), placements can now override wheelPackId so one motor pack serves normal and mecanum builds, and the 3D wheel builder draws tilted mirrored rollers when the wheel pack id contains mecanum",
+        "Sixth preset, STM32 麦轮底盘, reuses the TT 4WD chassis with four mecanum wheels and states plainly that two paralleled channels can only drive straight or turn in place, with PA6/PA7 reserved in the notes for a second driver; tests/assembly.test.ts asserts 10 parts / 14 nets / 0 critical / 4 mecanum wheels (118 tests total)",
+        "Browser audit: the mecanum preset reports 190 x 130, 10 parts, 14 nets, 通过, 0 issues and four TT motors without unwired warnings; the canvas rollers could not be screenshot-verified because the browser tool reported screenshot unavailability, so that visual claim stays unproven",
+        "Pin rows now drive the 3D model: pinPlan exposes controllerPackId, src/lib/assembly.ts exports pinPosition() so the pin list and the header geometry share one mm conversion, and CarScene keeps a glowing marker at the selected pin while the toolbar title switches to that pin's module",
+        "tests/assembly.test.ts adds 1 check (119 tests total) that the computed pin point sits on the controller edge at board-top height and returns null for unknown pins or packs; a browser smoke run clicks PA0 then PA8, sees the title follow 循迹传感器 -> 电机驱动 across assembly/pins modes with a clean console, though the marker itself could not be screenshot-verified",
+        "Two-driver mecanum: a derived tb6612-b pack (same footprint/pins, distinct id) lets wiring address a second TB6612, so the mecanum preset now drives four independent channels (PA8/PA11 on TIM1, PA6/PA7 on TIM3) instead of paralleled sides, with both drivers on VM and grounded",
+        "The mecanum preset grows to 11 parts / 18 nets and its notes now call out the STBY pull-up (motors stay silent with a perfect PWM otherwise) and the mirrored roller rule; tests/assembly.test.ts asserts 2 drivers, 4 PWM nets in TIM1_CH1/CH4/TIM3_CH1/CH2 order and 2 nets landing on the second driver, and a browser run confirms 11 parts / 18 nets / 0 issues with both driver rows and 4 TT motors",
+        "Stacked assemblies: placements carry stackLevel, the 3D centre is raised by STACK_HEIGHT_MM (15 mm) per level, and overlap/clearance checks only compare parts on the same level, so a servo bracket or second deck no longer reports a false overlap",
+        "Seventh preset, STM32 双轴云台, mounts a tilt servo (sg90-b) on the pan servo at level 1 with HC-SR04 alongside and 18 nets; tests/assembly.test.ts asserts 7 parts / 18 nets / 0 assembly and net issues, that tilt sits exactly one stack level above pan, and that same-level overlap is still caught (121 tests total)",
+        "Browser audit: the two-axis preset reports 120 x 160, 7 parts, 18 nets, 通过, 0 issues, with PA8 -> 舵机 and PA11 -> 舵机 B visible in the wiring table and pin panel, no 尚未接线 text, and the 2WD preset still at 8 parts / 0 issues",
+        "Panel-to-hardware parameter persistence: the host now sends parameter.commit after parameter.set, the device answers parameter.persisted with the saved values and flash address, protocol.ts validates it (requestId, numeric saved map, non-empty address), SimulatorTransport and bridge/fake-device both implement the handshake, and the 参数 panel shows 已保存/未保存 with the address",
+        "tests/protocol.test.ts adds 3 save-receipt checks (127 tests total) and a browser run in simulation clicks 保存到设备 Flash and sees 已保存：0x0800FC00（仿真）· 仿真器仅模拟保存流程，未写入真实 Flash plus a 写入 Flash info log with a clean console; the receipt path is protocol-verified but a real STM32 flash write is still unproven without hardware",
+        "Drill sheets can become PDF through the browser: src/lib/drillPrint.ts wraps the 1:1 SVG in an HTML sheet with @page size set from the plate dimensions and margin 0, opens it in a new window and calls print(), so 实际大小 / 另存为 PDF yields a true-scale PDF without a PDF writer or embedded CJK fonts; tests/drillPrint.test.ts adds 3 checks and a browser run confirms the print window opens while the workbench stays at 8 parts",
+        "Firmware flashing endpoint: bridge/flasher.mjs probes st-flash and OpenOCD on the bridge host, validates the file (.bin/.hex/.elf, non-empty, <= 8 MB) and the 0x-prefixed address, then spawns the tool with an argument array (no shell) while relaying stdout/stderr line by line with a per-stream GBK decoder so Chinese paths are not mojibake; bridge/server.mjs exposes flash.tools and flash.write (one flash per connection, flash.log stream, flash.done result) and advertises the flash capability",
+        "The 烧录 tab in the right panel auto-detects tools on mount, lists each tool with its version, previews the exact command, streams the raw tool log and reports 烧录成功/烧录失败 with the exit code; when nothing is installed it shows the install guidance instead of failing silently, and 烧录到芯片 stays disabled until a firmware path exists",
+        "tests/flasher.test.ts adds 11 checks (138 tests total) for file validation, both command templates, the unknown-tool path, install hints and the no-subprocess short-circuit; npm run verify:bridge grows to 19 end-to-end checks covering the flash capability, tool detection and both guard errors",
+        "Flashing was exercised end to end through a compiled stub st-flash: detection returned st-flash 1.8.0-stub, the bridge streamed 4 log lines (the Chinese firmware path decoded correctly) and flash.done reported ok=true exit=0 in 88 ms; a stub returning exit code 3 produced ok=false 烧录工具退出码 3 with the stderr line relayed. The stub and its temporary bridge were removed afterwards, and no real board was flashed",
+        "The 烧录 panel was browser-verified on the production build: FLASH PROGRAMMER renders, the tool area reports 未找到烧录工具 with install guidance because this machine has no stlink-tools or OpenOCD, 烧录到芯片 is disabled with an empty firmware field, and the console stays clean",
+        "In-panel development environment (files): bridge/project.mjs lists only text files of the firmware project (skipping node_modules, .git, dist, .embedlens, up to 500 files / 512 KB), confines every path to the project root, rejects binaries and unsupported extensions, writes through a temp file plus rename, backs up the previous version to .embedlens/backups and appends a change-log entry with line-level added/removed counts, sizes and the stated reason; bridge/server.mjs exposes project.tree, file.read, file.write, changelog.list and git.summary and advertises the files capability with the project root in the welcome message",
+        "The 代码 button opens a full-screen 开发者工作台: left file list, centre editor with unsaved diff preview (+added/-removed and changed lines with context), right panel holding the mandatory 为什么这样改 field, the save/revert actions, the panel write history (path, time, delta, reason, backup) and the git summary (branch, uncommitted files, last 5 commits) so agent-side edits are visible too; 保存到磁盘 stays disabled until the file is dirty and the reason has at least two characters",
+        "tests/project.test.ts adds 8 checks and tests/textDiff.test.ts adds 5 (151 tests total) for path confinement, binary/extension rejection, backup plus line stats, newest-first change log, new-file creation, and diff context folding with a large-file fallback; npm run verify:bridge grows to 25 end-to-end checks including project.tree, file.read, a real file.write with backup on disk, the missing-reason guard, changelog.list and git.summary",
+        "Browser-verified on the production build: DEVELOPER WORKBENCH opens from the top bar, lists stm32f103_line_car.c, loads its source, keeps 保存到磁盘 disabled while untouched, and a deliberate edit of a scratch file with a reason wrote to disk (+1/-1), created .embedlens/backups/<timestamp>-scratch_verify.c and appeared in the panel write history with its reason; the scratch file, its backup and the log entry were removed afterwards",
+        "Dual conversation side panel: bridge/assistant.mjs proxies an OpenAI-compatible /chat/completions call (base URL, model and optional key read only from EMBEDLENS_LLM_BASE_URL / EMBEDLENS_LLM_MODEL / EMBEDLENS_LLM_API_KEY, 90 s timeout, 40-message and 8000-character guards, usage passthrough) and keeps a knowledge base under <project>/.embedlens/knowledge.json; bridge/server.mjs exposes llm.status, chat.complete, knowledge.list, knowledge.add and knowledge.remove and advertises the chat and knowledge capabilities",
+        "The 对话 drawer keeps two independent threads (主对话 project work, 旁对话 Q&A) in localStorage, shows whether the model is configured, and only offers 采纳到项目 on side-thread answers; adoption opens an editable form (question, conclusion, tags) and writes a knowledge entry that is listed under 项目知识 and can be deleted, so nothing enters the project without an explicit click",
+        "tests/assistant.test.ts adds 10 checks (161 tests total) against a local OpenAI-compatible stub: status reporting without credentials, the unconfigured guard, request shape (model, message list, Bearer header), 401 passthrough, empty-reply handling, message validation, knowledge adoption/listing/deletion; npm run verify:bridge grows to 29 end-to-end checks including llm.status, the unconfigured chat guard, knowledge adoption with on-disk persistence and knowledge removal",
+        "Browser-verified end to end with a temporary local stub model: the drawer reported 模型已就绪：stub-model, a 旁对话 question about encoder A/B phasing returned an answer, 采纳到项目 + 写入项目知识 produced one 项目知识 entry, firmware/.embedlens/knowledge.json held exactly that entry with question, answer, thread and source, and the console stayed clean; the stub server, its knowledge entry and the temporary bridge environment were removed afterwards",
+        "In-panel build: bridge/builder.mjs detects arm-none-eabi-gcc / make / cmake / ninja, resolves the build plan from embedlens.build.json first and then Makefile or CMakeLists (refusing CMake without a generated build directory), spawns it with an argument array, streams GBK-safe output lines and parses gcc-style \"file:line:col: error|warning:\" lines into clickable issues; bridge/server.mjs exposes build.tools and build.run (one build per connection, build.log stream, build.done result) and advertises the build capability",
+        "The developer workbench gains a 编译 button and a build strip under the editor: it shows the resolved plan (source, command, args), the pass/fail state with duration, up to 12 clickable errors that open the file and select the offending line, and the raw tool output; firmware/embedlens.build.json ships a syntax-only arm-none-eabi-gcc command so the panel shows a real plan before a toolchain is installed",
+        "tests/builder.test.ts adds 10 checks (171 tests total) for config precedence, broken JSON, Makefile and CMake detection, gcc/linker output parsing on POSIX and Windows paths, log relaying, exit-code handling and the missing-binary error; npm run verify:bridge grows to 31 end-to-end checks including build.tools plan reporting and a build.run whose 2 streamed log lines produce one jumpable error",
+        "Browser-verified on the production build: the build strip shows embedlens.build.json with the arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -std=gnu11 -Wall -fsyntax-only command, clicking 编译 streams the command line and reports 无法启动 arm-none-eabi-gcc：spawn arm-none-eabi-gcc ENOENT。请确认工具链已安装并在 PATH 中, and the console stays clean",
+        "In-panel debug: bridge/debugger.mjs spawns OpenOCD with a configurable plan (embedlens.debug.json, default interface/stlink.cfg + target/stm32f1x.cfg, gdb port 3333) and drives arm-none-eabi-gdb through the MI interface with token-correlated commands, then reads core registers via -data-list-register-names / -data-list-register-values and the SCB fault registers (CFSR/HFSR/MMFAR/BFAR) through -data-evaluate-expression; it also supports continue, interrupt and -stack-list-frames, and tears the whole session down when the connection closes",
+        "src/lib/faultAnalysis.ts decodes the stopped state for humans: CFSR MMFSR/BFSR/UFSR and HFSR bits each become a named finding plus a concrete next step, IPSR is translated into the exception that stopped the CPU, EXC_RETURN (including the int32 bitmask pitfall) explains whether MSP or PSP was in use, and addresses are classified as Flash/SRAM/peripheral/SCB/low-address; the panel renders this as a severity-coloured fault card with evidence and ordered steps rather than a raw register dump",
+        "The developer workbench strip now has 编译 / 调试 tabs: 调试 shows the tool status, start/stop, 读现场, 调用栈, 暂停 and 继续, a register grid, a frame list with file:line and the live OpenOCD/GDB log; errors raised by build or debug are pinned under the tabs so they stay visible without an open file",
+        "tests/faultAnalysis.test.ts adds 9 checks and tests/debugger.test.ts adds 11 (191 tests total) covering register parsing, exception and stack decoding, precise-bus-fault findings with BFAR, divide-by-zero, undefined instruction, xPSR.T, MMFAR, missing-register restraint, MI array/frame/value parsing, debug plan overrides, broken config JSON and both unstarted-session guards; npm run verify:bridge grows to 34 end-to-end checks including debug.tools and the debug-start / no-session error paths",
+        "Browser-verified on the production build: the 调试 tab lists the missing OpenOCD and arm-none-eabi-gdb guidance, 读现场 and 调用栈 stay disabled before a session, and 启动调试 surfaces the 调试工具不完整 alert while the console stays clean",
+        "Breakpoints: bridge/debugger.mjs drives gdb -break-insert \"file:line\" / -break-list / -break-delete, parses the MI BreakpointTable body (id, enabled, function, file, line, hits, pending + pendingAt) and announces *stopped events with reason, bkptno and the top frame as a debug.event pushed to the panel; the 调试 strip gains 光标行下断点 (caret line of the open file), a breakpoint list with hit counts and per-row 删除, and a breakpoint hit auto-reads registers and refreshes the list",
+        "Stepping and watchpoints: -exec-next / -exec-step / -exec-finish drive 下一步 / 步入 / 跳出 and -break-watch (write, -r read, -a access) evaluates a user expression into a normal breakpoint-table row of type watchpoint, so hit counts and deletion reuse the same list; the panel adds a watch input with an inline error when the expression is empty and the bridge rejects empty expressions, unknown kinds and unknown step actions",
+        "tests/debugger.test.ts grows to 20 checks (212 tests total) for the watch command templates (write/read/access, empty expression), watchpoint table rows and the unstarted-session guards for step and watchpoints; npm run verify:bridge grows to 37 end-to-end checks with the no-session debug.step guard, and a browser pass confirms 下一步 / 步入 / 跳出 / 加监视点 render disabled with the watch placeholder before a session",
+        "RTT (SEGGER Real-Time Transfer) without occupying the UART: bridge/rtt.mjs talks to the OpenOCD telnet console (default 4444, IAC-stripped, prompt-delimited), scans RAM for the SEGGER RTT control block, runs rtt start and exposes up-channel 0 through rtt server start <port> <channel>, then streams that TCP socket into line-delimited debug.rtt messages; address/size/port/channel/telnetPort come from embedlens.debug.json with 0x20000000 / 0x2000 / 9090 / 0 / 4444 defaults",
+        "Debug endpoints grow to debug.breakpoints, debug.breakpoint.add/remove, debug.rtt.start/stop plus the debug.rtt and debug.event streams; the client wraps them in DebugClient (breakpoints/addBreakpoint/removeBreakpoint/startRtt/stopRtt, onRtt/onEvent callbacks) and the RTT panel shows channel, line/byte counters, a clear action and the live firmware printf output",
+        "tests/rtt.test.ts adds 8 checks (199 tests total) against a fake OpenOCD telnet server and a fake RTT data server: IAC stripping with split sequences, escaped 0xFF, Error detection/summary, prompt-delimited request/response, connect refusal, an end-to-end start -> two streamed lines -> stop that issues rtt server stop + rtt stop, a control-block-missing error and the no-console dependency message; tests/debugger.test.ts adds 8 more (210 tests total) for the BreakpointTable and insert-reply parsers, empty tables, RTT plan defaults/overrides and the unstarted-session guards for breakpoints and RTT",
+        "npm run verify:bridge grows to 36 end-to-end checks: the debug plan now reports the RTT defaults, and debug.breakpoints plus debug.rtt.start are rejected with no-debug before a session; the 调试 tab was browser-verified on the production build (tools missing message, 启动调试 error, RTT panel present and marked 未启动). No board was attached, so a real breakpoint hit and real RTT output stay unverified",
+        "Adopted knowledge now takes part in reasoning: bridge/assistant.mjs prepends a fixed debugging-assistant system prompt, then the caller's style prompt, then up to 10 newest knowledge entries within a 3000-character budget (an over-long entry is skipped instead of eating the budget), collapses everything into a single system message and reports knowledgeUsed so the UI can show 引用 N 条项目知识",
+        "tests/assistant.test.ts grows to 14 checks (210 tests total) proving the injected system message carries the adopted question/answer while keeping the caller's prompt, the no-knowledge case reports 0 and no adoption text, newest-first with a 10-entry cap, and the over-long-entry skip; browser-verified with a temporary local stub model: 旁对话 answer -> 采纳到项目 (项目知识 1) -> next question shows 引用 1 条项目知识, and the stub log proves the system message contained the adopted entry; the stub, its log, the knowledge entry and the temporary bridge environment were removed afterwards",
+        "Multi-MCU debug/flash defaults: bridge/targets.mjs maps 10 STM32/ESP32/RP2040 targets and 6 probes (ST-Link, CMSIS-DAP, J-Link, ESP-Prog, ESP32 USB-JTAG, Black Magic Probe) to OpenOCD args, GDB address, flash base and RTT window; debug.targets / debug.target list and persist the choice in embedlens.debug.json, legacy openocdArgs still overrides, and the debug + flash panels expose the same selector (browser-verified: probe resets to each MCU default, RP2040 switches to CMSIS-DAP/0x10000000, flash tool list hides st-flash for RP2040)",
+        "Registers now total 248 unit checks (tests/targets.test.ts adds 9 for the registry, alias/prefix lookup, family mismatch, missing gdbTarget and plan fields; tests/debugger.test.ts adds 6 for target/probe config resolution and persistence; tests/flasher.test.ts adds 2 for MCU-aware flash commands; tests/svd.test.ts adds 13 for SVD parsing, derivedFrom, lsb/msb fields, field decoding, file discovery and invalid files); npm run verify:bridge grows to 44 checks with the target registry, a live target switch that writes embedlens.debug.json, invalid-target rejection, the missing-SVD guidance, an SVD peripheral summary and the no-session peripheral-read guard",
+        "SVD peripheral view: bridge/svd.mjs parses CMSIS-SVD peripheral/register/field/enumeratedValues plus derivedFrom inheritance, debug.svd returns only a peripheral summary and debug.peripheral reads one peripheral through gdb -data-evaluate-expression and decodes bitfields; the 调试 strip adds an 外设寄存器 section with a peripheral picker, base address, 读外设 button and per-register hex + field chips; firmware/stm32f103_line_car.svd is a curated RM0008 subset (RCC/AFIO/GPIOA-C/TIM2-4/ADC1/USART1) so the view works out of the box, and it is explicitly marked as not chip-verified",
+        "Browser-verified SVD UI: the 外设寄存器 section shows 外设寄存器 · STM32F103C8, the picker lists RCC/AFIO/GPIOA/TIM2/ADC1/USART1, 读外设 stays disabled without a session, and selecting TIM2 shows base 0x40000000; no board was attached, so no register value has been read from silicon",
+        "npm run verify:hardware (scripts/verify-hardware.mjs) is the executable hardware regression list: --list prints items and dependencies; a run checks target config, flash/debug toolchains, serial link, embedlens/1 telemetry frames, parameter.set -> parameter.ack, optional --persist parameter.persisted, optional --firmware flashing, optional --debug register read and optional --rtt stream; every item is PASS / FAIL / SKIP, SKIP is never counted as a pass and only FAIL sets a non-zero exit code; tests/hardwareCheck.test.ts adds 6 checks for argument parsing, checklist dependencies and summaries"
+      ],
+      "remaining": [
+        "Board-pack editor batch import and multi-pack alignment calibration (single-pack calibration is done)",
+        "Circuit JSON / KiCad pin-number mapping beyond the shipped KiCad .net importer, and GLB asset ingestion",
+        "Two-axis pan-tilt and four-channel mecanum wiring (2WD, 4WD, TT 4WD, single-axis pan-tilt and mecanum wheels are done)",
+        "Mecanum roller visuals are code-complete but not screenshot-verified (the browser tool could not capture the WebGL canvas in this environment)",
+        "PDF variant of the drill drawing and a print-preview check after calibration (SVG 1:1 is done)",
+        "Real STM32 hardware: serial/BLE/Wi-Fi links, parameter commit to actual flash, and the full verification suite (no board available; npm run verify:hardware reports SKIP for these items)",
+        "History persistence across reloads (the edit state is persisted, the undo stack is session-only)",
+        "Firmware flashing against a real STM32 with st-flash/OpenOCD is still unproven: only the stub-tool success and failure paths plus the missing-toolchain path were exercised here",
+        "Dual chat needs a configured model: only the OpenAI-compatible plumbing and the stub-model round trip are verified, a real provider key has not been exercised",
+        "A real ARM build is unverified: this machine has no arm-none-eabi-gcc, make or cmake, so only the config-driven path, a node-driven fake build and the missing-toolchain error were exercised",
+        "A real debug session is unverified: this machine has no OpenOCD or arm-none-eabi-gdb, so MI parsing, fault decoding, breakpoint / step / watchpoint / RTT plumbing, the config file and the missing-tool guard are tested but no board was ever attached; a live breakpoint hit, hardware watchpoint limits, step-over/step-into and the RTT control-block scan on silicon are still open",
+        "A real RTT session is unverified: the OpenOCD telnet command sequence and the rtt server stream are proven against fake servers, but the SEGGER control-block layout inside the shipped firmware has not been exercised on hardware",
+        "Search UI over the knowledge base (entries are listed, injected and deletable, but not searchable)"
+      ]
+    },
+    {
+      "id": "M6-ai-and-multi-mcu-hardening",
+      "status": "in-progress",
+      "requirements": [
+        "Expose read-only evidence and bounded debug operations to an AI tool layer",
+        "Require evidence citations and safe confirmation for writes or active tests",
+        "Add MCU, protocol and transport plugins beyond STM32",
+        "Run long-duration soak, fuzz, disconnect, low-bandwidth and upgrade compatibility tests"
+      ],
+      "evidence": [
+        "Read-only live evidence is injected into the assistant: src/lib/evidence.ts compresses connection, newest telemetry, parameters, pin samples and rule diagnostics (max 8 items), the bridge re-limits them to 10 items / 2200 chars and numbers them E1..En, the system prompt requires citing those ids, and replies report a separate 引用 N 条现场证据 badge; the 附现场证据 toggle can disable it per message",
+        "Evidence injection is proven end-to-end: tests/evidence.test.ts adds 5 checks and tests/assistant.test.ts adds 3 (numbering, item/char caps, skipping oversize entries, evidenceUsed and no false reporting); a temporary stub model + bridge run showed the system prompt carrying E1 [链路] / E2 [遥测] / E3 [参数] / E4 [引脚] and the bubble badge 引用 4 条现场证据, after which the stub and its log were deleted and the bridge restarted without the stub env",
+        "Read-only tool calling is live: bridge/tools.mjs exposes list_project_files / read_project_file / toolchain_status / svd_summary / list_serial_ports with workspace path guards, line slicing and 6000-char result caps; assistant.mjs runs up to 3 tool rounds / 4 calls, falls back to plain chat when the endpoint rejects tools, and the reply badge reports 只读工具 N 次",
+        "Tool calling is proven end-to-end: tests/tools.test.ts adds 6 checks (names, keyword filtering, line slicing, traversal rejection, toolchain/SVD content, unknown tool rejection) and tests/assistant.test.ts adds 4 (tool round trip carrying the tool result, 400 fallback without tools, round limit, refusal when no tools are offered); a temporary stub model + bridge run showed the banner 只读工具 5 个, the reply badge 只读工具 1 次 and the tool result containing the real build summary ninja 1.13 and the missing-flash-tool message, after which the stub was deleted and the bridge restarted without it",
+        "MCU plugin boundary exists as bridge/targets.mjs: ESP32 and RP2040 share the OpenOCD + GDB path with STM32 instead of a second debug stack",
+        "npm run verify:hardware turns the physical-hardware regression list into one command with per-item PASS / FAIL / SKIP, explicit tool guidance and a non-zero exit only on FAIL",
+        "Static checks of the self-check script run on this machine (target config PASS, missing tools FAIL, hardware items SKIP) and unit tests cover argument parsing, checklist dependencies and result summaries"
+      ],
+      "remaining": [
+        "The AI layer can read evidence and call read-only tools, but it cannot run active operations (halt/step/register/peripheral/flash) and there is no user-confirmation flow for actions; it also cannot read live register values itself",
+        "ESP32 / RP2040 hardware runs, long-duration soak, fuzz, disconnect, low-bandwidth and upgrade compatibility are unverified",
+        "No esptool or UF2 flashing path: ESP32 and RP2040 rely on OpenOCD only",
+        "BLE / Wi-Fi telemetry on real moving hardware remains unmeasured"
+      ]
+    }
+  ],
+  "researchCadence": "Review new repositories and upstream changes at every milestone; verify capabilities and licenses before adoption"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "embedlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-assisted embedded hardware debugging workbench",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:desktop": "concurrently -k \"npm:dev\" \"wait-on http://127.0.0.1:5173 && cross-env ELECTRON_START_URL=http://127.0.0.1:5173 electron .\"",
+    "start": "electron .",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "test": "vitest run",
+    "bridge": "node bridge/cli.mjs",
+    "fake-device": "node bridge/fake-device.mjs --port 9911",
+    "dev:full": "concurrently -k \"npm:dev\" \"npm:bridge\" \"npm:fake-device\"",
+    "verify:bridge": "node bridge/verify.mjs",
+    "verify:hardware": "node scripts/verify-hardware.mjs",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@phosphor-icons/react": "^2.1.10",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "serialport": "^13.0.0",
+    "three": "^0.183.0",
+    "ws": "^8.23.4",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.183.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^39.8.2",
+    "terser": "^5.51.4",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "vitest": "^4.0.14",
+    "wait-on": "^9.0.3"
+  }
+}

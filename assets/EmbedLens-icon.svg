@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="EmbedLens">
+  <defs>
+    <linearGradient id="bg" x1="100" y1="50" x2="920" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#172D35"/>
+      <stop offset="0.5" stop-color="#0E1E25"/>
+      <stop offset="1" stop-color="#081216"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="300" cy="180" r="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#58D8C3" stop-opacity="0.30"/>
+      <stop offset="0.42" stop-color="#2C9C8C" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="512" y1="24" x2="512" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6FFF7" stop-opacity="0.28"/>
+      <stop offset="0.5" stop-color="#D6FFF7" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#D6FFF7" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="250" y1="180" x2="780" y2="860" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B4F8E8"/>
+      <stop offset="0.48" stop-color="#65D6C2"/>
+      <stop offset="1" stop-color="#2A9E8F"/>
+    </linearGradient>
+    <linearGradient id="die" x1="392" y1="392" x2="632" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1A3540"/>
+      <stop offset="1" stop-color="#0D2028"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="148" y1="512" x2="876" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C6FFF2"/>
+      <stop offset="0.5" stop-color="#8CF0DC"/>
+      <stop offset="1" stop-color="#57D8C4"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="24" x2="1024" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="ringShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#020B0E" flood-opacity="0.55"/>
+    </filter>
+    <filter id="waveGlow" x="-10%" y="-200%" width="120%" height="500%">
+      <feGaussianBlur stdDeviation="16" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- tile -->
+  <rect x="24" y="24" width="976" height="976" rx="236" fill="url(#bg)"/>
+  <rect x="24" y="24" width="976" height="976" rx="236" fill="url(#glow)"/>
+  <rect x="24" y="24" width="976" height="976" rx="236" fill="url(#sheen)"/>
+  <rect x="42" y="42" width="940" height="940" rx="220" fill="none" stroke="url(#rim)" stroke-width="6"/>
+
+  <!-- precision lens ring, split open at 3 and 9 o'clock for the signal -->
+  <g filter="url(#ringShadow)" fill="none" stroke="url(#teal)" stroke-width="92" stroke-linecap="round">
+    <path d="M 824.4 589.9 A 322 322 0 0 1 199.6 589.9"/>
+    <path d="M 199.6 434.1 A 322 322 0 0 1 824.4 434.1"/>
+  </g>
+
+  <!-- lens glass highlight -->
+  <path d="M 263 344 A 322 322 0 0 1 380 210" fill="none" stroke="#E8FFFA" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- MCU package pins -->
+  <g stroke="#65D6C2" stroke-width="26" stroke-linecap="round" opacity="0.90">
+    <path d="M 448 360 V 296 M 576 360 V 296"/>
+    <path d="M 448 664 V 728 M 576 664 V 728"/>
+    <path d="M 360 448 H 296 M 360 576 H 296"/>
+    <path d="M 664 448 H 728 M 664 576 H 728"/>
+  </g>
+
+  <!-- MCU die -->
+  <rect x="376" y="376" width="272" height="272" rx="54" fill="url(#die)" stroke="url(#teal)" stroke-width="22"/>
+  <rect x="408" y="408" width="208" height="208" rx="34" fill="none" stroke="#9BF2DC" stroke-opacity="0.16" stroke-width="6"/>
+
+  <!-- live signal trace -->
+  <g filter="url(#waveGlow)">
+    <path d="M 148 512 H 336 L 392 512 L 450 416 L 512 604 L 572 448 L 636 512 H 876"
+          fill="none" stroke="url(#wave)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

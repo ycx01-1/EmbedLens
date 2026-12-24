@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embedlens.local/schema/telemetry-v1.json",
+  "title": "EmbedLens telemetry frame v1",
+  "type": "object",
+  "required": ["protocol", "type", "deviceId", "timestamp", "sequence", "signals", "parameters", "pins"],
+  "properties": {
+    "protocol": { "const": "embedlens/1" },
+    "type": { "const": "telemetry" },
+    "deviceId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "timestamp": { "type": "integer", "minimum": 0 },
+    "sequence": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "signals": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": { "type": "number" }
+    },
+    "pins": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": ["id", "mode", "level"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z]+[0-9]+$" },
+          "mode": { "type": "string", "maxLength": 48 },
+          "level": { "type": "number" }
+        }
+      }
+    }
+  }
+}

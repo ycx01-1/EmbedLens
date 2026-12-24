@@ -1,0 +1,4 @@
+{
+  "target": "stm32f1",
+  "probe": "stlink"
+}

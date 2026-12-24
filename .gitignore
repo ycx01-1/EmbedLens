@@ -1,0 +1,10 @@
+node_modules/
+electron_v45_test/
+dist/
+dist-electron/
+.embedlens/
+*.local
+*.log
+playwright-report/
+test-results/
+audit-output/

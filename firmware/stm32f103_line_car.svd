@@ -1,0 +1,568 @@
+<device schemaVersion="1.1">
+  <name>STM32F103C8</name>
+  <vendor>STMicroelectronics</vendor>
+  <description>STM32F103 精简 SVD：只收录 EmbedLens 循迹小车用到的外设与寄存器（RCC / AFIO / GPIOA-C / TIM2-4 / ADC1 / USART1）。地址与位域按 RM0008 编写，未在真实芯片上逐项核对。</description>
+  <addressUnitBits>8</addressUnitBits>
+  <width>32</width>
+
+  <peripherals>
+    <peripheral>
+      <name>RCC</name>
+      <description>复位与时钟控制</description>
+      <groupName>RCC</groupName>
+      <baseAddress>0x40021000</baseAddress>
+      <registers>
+        <register>
+          <name>CR</name>
+          <description>时钟控制</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>HSION</name>
+              <description>内部高速时钟使能</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>PLLON</name>
+              <description>PLL 使能</description>
+              <bitOffset>24</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>CFGR</name>
+          <description>时钟配置</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>SW</name>
+              <description>系统时钟源</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>2</bitWidth>
+              <enumeratedValues>
+                <enumeratedValue><name>HSI</name><value>0x0</value></enumeratedValue>
+                <enumeratedValue><name>HSE</name><value>0x1</value></enumeratedValue>
+                <enumeratedValue><name>PLL</name><value>0x2</value></enumeratedValue>
+              </enumeratedValues>
+            </field>
+            <field>
+              <name>SWS</name>
+              <description>系统时钟源状态</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>2</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>AHBENR</name>
+          <description>AHB 外设时钟使能</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>APB2ENR</name>
+          <description>APB2 外设时钟使能</description>
+          <addressOffset>0x18</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>AFIOEN</name>
+              <description>AFIO 时钟</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>IOPAEN</name>
+              <description>GPIOA 时钟</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>IOPBEN</name>
+              <description>GPIOB 时钟</description>
+              <bitOffset>3</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>IOPCEN</name>
+              <description>GPIOC 时钟</description>
+              <bitOffset>4</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>ADC1EN</name>
+              <description>ADC1 时钟</description>
+              <bitOffset>9</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>USART1EN</name>
+              <description>USART1 时钟</description>
+              <bitOffset>14</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>APB1ENR</name>
+          <description>APB1 外设时钟使能</description>
+          <addressOffset>0x1C</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>TIM2EN</name>
+              <description>TIM2 时钟</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>TIM3EN</name>
+              <description>TIM3 时钟</description>
+              <bitOffset>1</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>TIM4EN</name>
+              <description>TIM4 时钟</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>BDCR</name>
+          <description>备份域控制</description>
+          <addressOffset>0x20</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CSR</name>
+          <description>控制与状态</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+        </register>
+      </registers>
+    </peripheral>
+
+    <peripheral>
+      <name>AFIO</name>
+      <description>复用功能重映射</description>
+      <groupName>AFIO</groupName>
+      <baseAddress>0x40010000</baseAddress>
+      <registers>
+        <register>
+          <name>EVCR</name>
+          <description>事件控制</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>MAPR</name>
+          <description>复用重映射与调试 IO 配置</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>SWJ_CFG</name>
+              <description>调试口配置</description>
+              <bitOffset>24</bitOffset>
+              <bitWidth>3</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>EXTICR1</name>
+          <description>外部中断线路 0-3</description>
+          <addressOffset>0x08</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>EXTICR2</name>
+          <description>外部中断线路 4-7</description>
+          <addressOffset>0x0C</addressOffset>
+          <size>32</size>
+        </register>
+      </registers>
+    </peripheral>
+
+    <peripheral>
+      <name>GPIOA</name>
+      <description>通用输入输出 A</description>
+      <groupName>GPIO</groupName>
+      <baseAddress>0x40010800</baseAddress>
+      <registers>
+        <register>
+          <name>CRL</name>
+          <description>端口配置低（引脚 0-7）</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>MODE0</name>
+              <description>引脚 0 输出模式</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>2</bitWidth>
+            </field>
+            <field>
+              <name>CNF0</name>
+              <description>引脚 0 配置</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>2</bitWidth>
+            </field>
+            <field>
+              <name>MODE1</name>
+              <description>引脚 1 输出模式</description>
+              <bitOffset>4</bitOffset>
+              <bitWidth>2</bitWidth>
+            </field>
+            <field>
+              <name>CNF1</name>
+              <description>引脚 1 配置</description>
+              <bitOffset>6</bitOffset>
+              <bitWidth>2</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>CRH</name>
+          <description>端口配置高（引脚 8-15）</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>IDR</name>
+          <description>输入数据</description>
+          <addressOffset>0x08</addressOffset>
+          <size>32</size>
+          <fields>
+            <field><name>IN0</name><bitOffset>0</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN1</name><bitOffset>1</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN2</name><bitOffset>2</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN3</name><bitOffset>3</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN4</name><bitOffset>4</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN5</name><bitOffset>5</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN8</name><bitOffset>8</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN9</name><bitOffset>9</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN10</name><bitOffset>10</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>IN11</name><bitOffset>11</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>ODR</name>
+          <description>输出数据</description>
+          <addressOffset>0x0C</addressOffset>
+          <size>32</size>
+          <fields>
+            <field><name>OUT0</name><bitOffset>0</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT1</name><bitOffset>1</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT2</name><bitOffset>2</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT3</name><bitOffset>3</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT4</name><bitOffset>4</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT5</name><bitOffset>5</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT6</name><bitOffset>6</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT7</name><bitOffset>7</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT8</name><bitOffset>8</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT9</name><bitOffset>9</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT10</name><bitOffset>10</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>OUT11</name><bitOffset>11</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>BSRR</name>
+          <description>位设置/清除</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>BRR</name>
+          <description>位清除</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>LCKR</name>
+          <description>配置锁定</description>
+          <addressOffset>0x18</addressOffset>
+          <size>32</size>
+        </register>
+      </registers>
+    </peripheral>
+
+    <peripheral derivedFrom="GPIOA">
+      <name>GPIOB</name>
+      <description>通用输入输出 B</description>
+      <groupName>GPIO</groupName>
+      <baseAddress>0x40010C00</baseAddress>
+    </peripheral>
+
+    <peripheral derivedFrom="GPIOA">
+      <name>GPIOC</name>
+      <description>通用输入输出 C</description>
+      <groupName>GPIO</groupName>
+      <baseAddress>0x40011000</baseAddress>
+    </peripheral>
+
+    <peripheral>
+      <name>TIM2</name>
+      <description>通用定时器 2（电机 PWM / 编码器）</description>
+      <groupName>TIM</groupName>
+      <baseAddress>0x40000000</baseAddress>
+      <registers>
+        <register>
+          <name>CR1</name>
+          <description>控制寄存器 1</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>CEN</name>
+              <description>计数器使能</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>ARPE</name>
+              <description>自动重装载预装载使能</description>
+              <bitOffset>7</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>SR</name>
+          <description>状态寄存器</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>UIF</name>
+              <description>更新中断标志</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>CNT</name>
+          <description>计数器</description>
+          <addressOffset>0x24</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>PSC</name>
+          <description>预分频</description>
+          <addressOffset>0x28</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>ARR</name>
+          <description>自动重装载</description>
+          <addressOffset>0x2C</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CCR1</name>
+          <description>捕获/比较 1</description>
+          <addressOffset>0x34</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CCR2</name>
+          <description>捕获/比较 2</description>
+          <addressOffset>0x38</addressOffset>
+          <size>32</size>
+        </register>
+      </registers>
+    </peripheral>
+
+    <peripheral derivedFrom="TIM2">
+      <name>TIM3</name>
+      <description>通用定时器 3</description>
+      <groupName>TIM</groupName>
+      <baseAddress>0x40000400</baseAddress>
+    </peripheral>
+
+    <peripheral derivedFrom="TIM2">
+      <name>TIM4</name>
+      <description>通用定时器 4</description>
+      <groupName>TIM</groupName>
+      <baseAddress>0x40000800</baseAddress>
+    </peripheral>
+
+    <peripheral>
+      <name>ADC1</name>
+      <description>12 位模数转换 1（循迹传感器）</description>
+      <groupName>ADC</groupName>
+      <baseAddress>0x40012400</baseAddress>
+      <registers>
+        <register>
+          <name>SR</name>
+          <description>状态寄存器</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>EOC</name>
+              <description>转换结束</description>
+              <bitOffset>1</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>EOCIE</name>
+              <description>转换结束中断使能</description>
+              <bitOffset>5</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>CR1</name>
+          <description>控制寄存器 1</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CR2</name>
+          <description>控制寄存器 2</description>
+          <addressOffset>0x08</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>ADON</name>
+              <description>ADC 使能</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>SWSTART</name>
+              <description>启动规则转换</description>
+              <bitOffset>22</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>SMPR2</name>
+          <description>采样时间 2</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>SQR1</name>
+          <description>规则序列 1</description>
+          <addressOffset>0x2C</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>SQR3</name>
+          <description>规则序列 3</description>
+          <addressOffset>0x34</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>DR</name>
+          <description>数据寄存器</description>
+          <addressOffset>0x4C</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>DATA</name>
+              <description>转换结果</description>
+              <bitOffset>0</bitOffset>
+              <bitWidth>16</bitWidth>
+            </field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+
+    <peripheral>
+      <name>USART1</name>
+      <description>串口 1（无线数传 / 蓝牙模块）</description>
+      <groupName>USART</groupName>
+      <baseAddress>0x40013800</baseAddress>
+      <registers>
+        <register>
+          <name>SR</name>
+          <description>状态寄存器</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>RXNE</name>
+              <description>读数据寄存器非空</description>
+              <bitOffset>5</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>TC</name>
+              <description>发送完成</description>
+              <bitOffset>6</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>TXE</name>
+              <description>发送数据寄存器空</description>
+              <bitOffset>7</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>DR</name>
+          <description>数据寄存器</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>BRR</name>
+          <description>波特率寄存器</description>
+          <addressOffset>0x08</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CR1</name>
+          <description>控制寄存器 1</description>
+          <addressOffset>0x0C</addressOffset>
+          <size>32</size>
+          <fields>
+            <field>
+              <name>RE</name>
+              <description>接收使能</description>
+              <bitOffset>2</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>TE</name>
+              <description>发送使能</description>
+              <bitOffset>3</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+            <field>
+              <name>UE</name>
+              <description>USART 使能</description>
+              <bitOffset>13</bitOffset>
+              <bitWidth>1</bitWidth>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <name>CR2</name>
+          <description>控制寄存器 2</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+        </register>
+        <register>
+          <name>CR3</name>
+          <description>控制寄存器 3</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+        </register>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>

@@ -1,0 +1,12 @@
+{
+  "command": "arm-none-eabi-gcc",
+  "args": [
+    "-mcpu=cortex-m3",
+    "-mthumb",
+    "-std=gnu11",
+    "-Wall",
+    "-fsyntax-only",
+    "stm32f103_line_car.c"
+  ],
+  "cwd": "."
+}

@@ -1,0 +1,83 @@
+{
+  "verifiedAt": "2026-12-23",
+  "method": "GitHub repository API metadata plus public README and official documentation review",
+  "projects": [
+    {
+      "repository": "https://github.com/Serial-Studio/Serial-Studio",
+      "license": "NOASSERTION; official documentation describes GPL core with optional Pro features",
+      "strengths": ["UART, BLE, TCP, UDP and WebSocket inputs", "declarative telemetry dashboards", "CSV and SQLite recording"],
+      "adopt": "Transport-independent frame model, configurable dashboards and lossless recording",
+      "caution": "Review component-level licensing before copying any source"
+    },
+    {
+      "repository": "https://github.com/Skythinker616/LinkScope",
+      "license": "GPL-3.0",
+      "strengths": ["ELF/AXF symbol parsing", "non-invasive variable read/write through OpenOCD and GDB", "variable plots and CSV export"],
+      "adopt": "ELF/DWARF symbol browser and debugger-backed live variables in a later milestone",
+      "caution": "Debugger sampling and telemetry streaming have different rate limits"
+    },
+    {
+      "repository": "https://github.com/scrutinydebugger/scrutiny-main",
+      "license": "MIT",
+      "strengths": ["embedded instrumentation", "event-triggered captures", "continuous and device-buffered graphs"],
+      "adopt": "Trigger definitions and high-rate on-target capture with later host upload",
+      "caution": "Instrumented firmware requires a versioned host/target protocol"
+    },
+    {
+      "repository": "https://github.com/Adancurusul/embedded-debugger-mcp",
+      "license": "MIT",
+      "strengths": ["structured AI debugging tools", "probe-rs and OpenOCD backends", "memory, breakpoints, RTT and crash diagnosis"],
+      "adopt": "A constrained AI tool API over verified debugger operations",
+      "caution": "AI output must cite register, memory, log or telemetry evidence"
+    },
+    {
+      "repository": "https://github.com/dwatman/mcuscope",
+      "license": "MIT",
+      "strengths": ["single daemon owns the serial port", "timestamped SQLite history", "REST/WebSocket and CLI access for people and AI"],
+      "adopt": "Single-owner hardware bridge, durable recording and queryable local API",
+      "caution": "Young project; evaluate protocol and recovery behavior before reuse"
+    },
+    {
+      "repository": "https://github.com/Oxideeee/LiveDebug",
+      "license": "MIT",
+      "strengths": ["live variables", "realtime oscilloscope", "3D attitude visualization", "multiple debug backends"],
+      "adopt": "Bind live values directly to spatial hardware and attitude views",
+      "caution": "Young project; validate real hardware sampling performance independently"
+    },
+    {
+      "repository": "https://github.com/suzhiboy/Simlab",
+      "license": "GPL-2.0-only",
+      "strengths": ["3D wiring", "ARM firmware execution", "pin logic analyzer", "declarative offline board packs"],
+      "adopt": "Connect firmware breakpoints, pin traces and physical locations in one evidence chain",
+      "caution": "Simulator peripheral coverage and timing are partial; physical electrical behavior needs real measurements"
+    },
+    {
+      "repository": "https://github.com/tscircuit/3d-viewer",
+      "license": "MIT",
+      "strengths": ["Circuit JSON PCB rendering", "Three.js ecosystem", "component and board models"],
+      "adopt": "Future importer from Circuit JSON/KiCad into the EmbedLens hardware model registry",
+      "caution": "A visual PCB model does not itself prove the physical assembly matches it"
+    },
+    {
+      "repository": "https://github.com/walmis/blackmagic-espidf",
+      "license": "Not detected by GitHub API; verify before source reuse",
+      "strengths": ["wireless SWD/JTAG", "GDB server over TCP", "target UART over TCP and WebSocket"],
+      "adopt": "Separate high-rate telemetry from true wireless debug-probe support",
+      "caution": "An HC-05 telemetry link is not an SWD/JTAG debugger"
+    },
+    {
+      "repository": "https://github.com/probe-rs/probe-rs",
+      "license": "Apache-2.0",
+      "strengths": ["ARM and RISC-V debugging", "target descriptions", "embeddable host tooling"],
+      "adopt": "Future non-invasive multi-MCU debugger backend",
+      "caution": "Requires a supported physical or wireless debug probe"
+    },
+    {
+      "repository": "https://github.com/knurling-rs/defmt",
+      "license": "Apache-2.0",
+      "strengths": ["deferred formatting", "efficient embedded logging", "ELF-linked decoding"],
+      "adopt": "Low-bandwidth structured logging option for constrained links",
+      "caution": "Primarily Rust-oriented; C targets need a different wire format"
+    }
+  ]
+}
